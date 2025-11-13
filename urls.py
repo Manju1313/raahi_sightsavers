@@ -1,44 +1,52 @@
-"""
-URL configuration for Raahi project.
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/4.2/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
-"""
-from django.contrib import admin
-from django.urls import include, re_path as url, path
-from django.conf import settings
-from django.views.static import serve
+from django.urls import path
 from .views import *
-from django.conf.urls.static import static
+from .android_api import *
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-    path('', include('master_data.urls')),
-    path('', include('sims.urls')),
-    path('', include('dashboard.urls')),
-    path('', login_view, name="login"),
-    path('', include('reports.urls', namespace='reports')),
-    path('login/', login_view, name="login"),
-    path('logout/', logout_view, name="logout"),
-    path('sidebar/', sidebar_view, name="sidebar"),
-    path('ckeditor/', include('ckeditor_uploader.urls')),
-    # path('dashboard/', dashboard, name="dashboard"),
-    path('form_validate/', form_validate, name="form_validate"),
-    path('send_login_email/', send_login_email, name="send_login_email"),
-    url(r'^media/(?P<path>.*)$', serve,
-        {'document_root': settings.MEDIA_ROOT}),
-    url(r'^static/(?P<path>.*)$', serve,
-        {'document_root': settings.STATIC_ROOT}),
-
     
+    path('list/<model>/', master_list_form),
+    path('add/<model>/', master_add_form),
+    path('edit/<model>/<id>/', master_edit_form),
+    path('details/<model>/<id>/', master_details_form),
+    path('<model>/<id>/delete/', delete_record,name='delete_record'),
+    # path('user_list/', user_list,name='user_list'),
+    path('add_user/userprofile/', user_add),
+    path('edit_user/userprofile/<id>/', user_edit),
+    path('edit_password/<id>/', edit_password),
+    path('ajax/district/<state_id>/', get_district, name="get_district"),
+    path('ajax/state/<zone_id>/', get_state, name="id_state"),
+    path('vendor_partner_user_mapping/<vendor_partner_id>/<model>/', vendor_partner_user_mapping, name="vendor_partner_user_mapping"),
+    path('ajax/donor/<partner_id>/', get_donor, name="id_donor"),
+    path('ajax/partner_state/<state_id>/', get_partner_state, name="id_partner"),
+    path('ajax/donor_district/<donor_id>/', get_donor_district, name="donor_id"),
+    path('ajax/get_district_donor/<district_id>/', get_district_donor, name="district_id"),
+
+    path('donor-location-listing/<partner_id>/', donor_partner_location_listing, name="donor_partner_location_listing"),
+    path('donor-location-mapping/<partner_id>/', donor_partner_location_mapping, name="donor_partner_location_mapping"),
+    path('partner-donor-status/<dpl_id>/', partner_donor_status_update, name="partner_donor_status_update"),
+    path('user-state-status/<usl_id>/', user_status_status_update, name="user_status_status_update"),
+
+    path('application-user-state-linkage/list/<user_id>/', application_user_state_linkage_list, name="application_user_state_linkage_list"),
+    path('add/application-user-state-linkage/<user_id>/', add_application_user_state_linkage, name="add_application_user_state_linkage"),
+    path('edit/application-user-state-linkage/<user_id>/<id>/', edit_application_user_state_linkage, name="edit_application_user_state_linkage"),
+
+    path('master-data/', MasterData.as_view()),
+    path('app-login/', LoginAPIView.as_view()),
+    path('pull-api/', PullAPIView.as_view()),
+    path('push-api/', PushAPIView.as_view()),
+    path('patient-details-api/', PatientDetailsAPIView.as_view()),
+    path('otp-verification-api/', OTPVerificationAPIView.as_view()),
+    path('mpr/data/', MPRData.as_view()),
+    path('patient/data/', PatientData.as_view()),
+    path('screening/data/', ScreeningData.as_view()),
+    path('glass-prescription/data/', GlassPrescriptionData.as_view()),
+    path('family-members/data/', FamilyData.as_view()),
+    path('wrong/data/', WrongPushAPIView.as_view()),
+    path('version-release-notes/', VersionReleaseNote.as_view()),
+
+    # user password change
+    path('change-user-password/', change_user_password),
+    path('otp-sms/',send_sms),
+
+
 ]
